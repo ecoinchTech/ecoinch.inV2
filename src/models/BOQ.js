@@ -44,9 +44,16 @@ const boqSchema = new mongoose.Schema(
         materialId: {
           type: mongoose.Schema.Types.ObjectId,
           ref: 'Material',
+          // Make it optional by removing required property
         },
-        specifications: String,
-        notes: String,
+        specifications: {
+          type: String,
+          // Make it optional by removing required property
+        },
+        notes: {
+          type: String,
+          // Make it optional by removing required property
+        },
       },
     ],
     subtotal: {

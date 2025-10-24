@@ -15,7 +15,7 @@ const createBidSchema = z.object({
       specifications: z.string().optional(),
     })).min(1, 'At least one item is required'),
     technicalProposal: z.string().optional(),
-    deliveryTimeline: z.number().int().positive('Delivery timeline must be at least 1 day'),
+deliveryTimeline: z.coerce.number(),
     terms: z.string().optional(),
   }),
 });
@@ -34,7 +34,7 @@ const updateBidSchema = z.object({
       specifications: z.string().optional(),
     })).optional(),
     technicalProposal: z.string().optional(),
-    deliveryTimeline: z.number().int().positive('Delivery timeline must be at least 1 day').optional(),
+deliveryTimeline: z.coerce.number(),
     terms: z.string().optional(),
     status: z.enum(['draft', 'submitted', 'under_evaluation', 'selected', 'rejected', 'withdrawn']).optional(),
     isActive: z.boolean().optional(),

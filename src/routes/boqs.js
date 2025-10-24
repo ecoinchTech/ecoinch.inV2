@@ -62,7 +62,9 @@ router.get('/:id', protect, asyncHandler(async (req, res) => {
   });
 }));
 
-// Create BOQ
+// In your RFQ controller file (e.g., routes/rfqs.js)
+
+// Create RFQ
 router.post('/', protect, authorize('super_admin', 'org_admin', 'interior_designer'), validate(createBOQSchema), asyncHandler(async (req, res) => {
   // Check if project exists and user has access
   const project = await Project.findById(req.body.projectId);
@@ -75,80 +77,63 @@ router.post('/', protect, authorize('super_admin', 'org_admin', 'interior_design
     const building = await Building.findById(project.buildingId);
     if (building.organizationId.toString() !== req.user.organizationId.toString()) {
       res.status(403);
-      throw new Error('Not authorized to create BOQs for this project');
+      throw new Error('Not authorized to create RFQs for this project');
     }
   }
-  
-  // Calculate amounts and totals
-  const items = req.body.items.map(item => ({
-    ...item,
-    amount: item.quantity * item.rate,
-  }));
-  
-  const subtotal = items.reduce((sum, item) => sum + item.amount, 0);
-  const tax = req.body.tax || 0;
-  const total = subtotal + tax;
-  
-  const boq = await BOQ.create({
+
+  // FIX: Explicitly convert the deadline string to a Date object
+  const rfqData = {
     ...req.body,
-    items,
-    subtotal,
-    tax,
-    total,
-  });
+    deadline: new Date(req.body.deadline),
+  };
+  
+  const rfq = await RFQ.create(rfqData);
   
   res.status(201).json({
     success: true,
-    data: boq,
+    data: rfq,
   });
 }));
 
-// Update BOQ
+// Update RFQ
 router.put('/:id', protect, validate(updateBOQSchema), asyncHandler(async (req, res) => {
-  let boq = await BOQ.findById(req.params.id);
+  let rfq = await RFQ.findById(req.params.id);
   
-  if (!boq) {
+  if (!rfq) {
     res.status(404);
-    throw new Error('BOQ not found');
+    throw new Error('RFQ not found');
   }
   
-  // Check if user has access to update this BOQ
+  // Check if user has access to update this RFQ
   if (req.user.role !== 'super_admin') {
-    const project = await Project.findById(boq.projectId);
+    const project = await Project.findById(rfq.projectId);
     const building = await Building.findById(project.buildingId);
     if (building.organizationId.toString() !== req.user.organizationId.toString()) {
       res.status(403);
-      throw new Error('Not authorized to update this BOQ');
+      throw new Error('Not authorized to update this RFQ');
     }
   }
-  
-  // If items are being updated, recalculate amounts and totals
-  if (req.body.items) {
-    const items = req.body.items.map(item => ({
-      ...item,
-      amount: item.quantity * item.rate,
-    }));
-    
-    const subtotal = items.reduce((sum, item) => sum + item.amount, 0);
-    const tax = req.body.tax || boq.tax || 0;
-    const total = subtotal + tax;
-    
-    req.body.items = items;
-    req.body.subtotal = subtotal;
-    req.body.tax = tax;
-    req.body.total = total;
+
+  // FIX: Explicitly convert the deadline string to a Date object if it's being updated
+  const updateData = {
+    ...req.body,
+  };
+
+  if (req.body.deadline) {
+    updateData.deadline = new Date(req.body.deadline);
   }
   
-  boq = await BOQ.findByIdAndUpdate(req.params.id, req.body, {
+  rfq = await RFQ.findByIdAndUpdate(req.params.id, updateData, {
     new: true,
     runValidators: true,
   });
   
   res.status(200).json({
     success: true,
-    data: boq,
+    data: rfq,
   });
 }));
+
 
 // Delete BOQ
 router.delete('/:id', protect, authorize('super_admin', 'org_admin', 'interior_designer'), asyncHandler(async (req, res) => {

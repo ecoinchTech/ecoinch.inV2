@@ -8,7 +8,7 @@ const createRFQSchema = z.object({
     projectId: z.string().optional(),
     boqId: z.string().optional(),
     organizationId: z.string().min(1, 'Organization ID is required'),
-    deadline: z.date(),
+    deadline: z.coerce.date(),
     items: z.array(z.object({
       description: z.string().min(1, 'Item description is required'),
       quantity: z.number().positive('Quantity must be positive'),

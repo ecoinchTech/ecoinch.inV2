@@ -78,6 +78,8 @@ const registerFacilityManager = asyncHandler(async (req, res) => {
 // src/controllers/auth.js (Updated registerMarketplaceUser function)
 
 // Register marketplace user (independent registration)
+
+
 const registerMarketplaceUser = asyncHandler(async (req, res) => {
   const { name, email, password, role, profile } = req.body;
   
